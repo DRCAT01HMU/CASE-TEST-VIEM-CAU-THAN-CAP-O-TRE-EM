@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Lâm sàng: Viêm Cầu Thận Cấp Nhi Khoa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* fallback */
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0),
+                linear-gradient(-45deg, #0f172a, #1e293b, #334155, #0ea5e9);
+            background-size: 30px 30px, 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glassmorphism {
+            background: rgba(15, 23, 42, 0.6); /* Darker background */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 10px rgba(14, 165, 233, 0.2);
+        }
+
+        .option-btn {
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0));
+            border-color: rgba(14, 165, 233, 0.2);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.3);
+            border-color: rgba(14, 165, 233, 0.5);
+        }
+        
+        .correct {
+            animation: pulse-green 0.8s ease;
+            background: linear-gradient(145deg, #10B981, #059669) !important;
+            color: white !important;
+            border-color: #34D399 !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .incorrect {
+            animation: shake-horizontal 0.5s ease;
+            background: linear-gradient(145deg, #EF4444, #DC2626) !important;
+            color: white !important;
+            border-color: #F87171 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+        
+        .correct-answer-reveal {
+             background: linear-gradient(145deg, #10B981, #059669);
+             color: white;
+             border: 2px solid #34D399;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 20px 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes shake-horizontal {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-content {
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 15px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0ea5e9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+
+        /* Watermark Style */
+        .watermark {
+            position: fixed;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%) rotate(-30deg);
+            font-size: 10vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.05);
+            z-index: 10;
+            pointer-events: none;
+            user-select: none;
+        }
+        
+        .quiz-transition {
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex items-center justify-center p-4">
+    
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto">
+        <!-- Main Quiz Interface -->
+        <div id="main-quiz" class="glassmorphism rounded-2xl p-6 md:p-8 relative overflow-hidden quiz-transition">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-sky-500/30 pb-4">
+                <div class="flex items-center gap-4">
+                     <svg class="h-10 w-10 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white tracking-wide">Case Challenge: VCTC Nhi Khoa</h1>
+                        <p id="case-title" class="text-sky-300 text-sm font-medium"></p>
+                    </div>
+                </div>
+                <div id="progress-text" class="text-sm font-medium mt-3 md:mt-0 bg-sky-900/50 text-sky-300 px-3 py-1 rounded-full">Case 1/5 - Câu 1/4</div>
+            </div>
+             <!-- Progress Bar -->
+            <div class="w-full bg-slate-700 rounded-full h-2 mb-6">
+                <div id="progress-bar" class="bg-gradient-to-r from-sky-500 to-cyan-400 h-2 rounded-full transition-all duration-500 ease-out" style="width: 5%; box-shadow: 0 0 10px #0ea5e9;"></div>
+            </div>
+
+            <!-- Clinical Vignette -->
+            <div id="vignette-container" class="mb-6 p-4 bg-slate-900/70 rounded-lg border border-sky-500/30">
+                <h2 class="text-lg font-semibold text-sky-400 mb-2 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                    Tình huống lâm sàng
+                </h2>
+                <p id="vignette-text" class="text-slate-300 text-base leading-relaxed"></p>
+            </div>
+
+            <!-- Question and Options -->
+            <div>
+                <h3 id="question-text" class="text-xl font-semibold text-white mb-5"></h3>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="mt-8 flex justify-end gap-4">
+                <button id="explanation-btn" class="hidden py-2 px-5 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-lg shadow-md transition duration-300 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Xem giải thích
+                </button>
+                <button id="next-btn" class="hidden py-2 px-5 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white font-semibold rounded-lg shadow-lg transition duration-300 transform hover:scale-105 flex items-center gap-2">
+                    Câu tiếp theo
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden glassmorphism rounded-2xl p-8 text-center quiz-transition opacity-0 transform scale-95">
+            <h1 class="text-4xl font-bold text-white mb-4">Hoàn thành!</h1>
+            <p class="text-sky-300 text-lg mb-6">Đây là kết quả của bạn:</p>
+            <div class="text-6xl font-bold text-white bg-slate-800/50 rounded-full w-40 h-40 mx-auto flex items-center justify-center border-4 border-sky-500 mb-6" style="box-shadow: 0 0 25px rgba(14, 165, 233, 0.5);">
+                <span id="score-text"></span>
+            </div>
+             <p id="score-feedback" class="text-xl font-medium text-white mb-8"></p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="restart-btn" class="w-full sm:w-auto py-3 px-8 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white font-bold rounded-lg shadow-xl transition duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5" /><path d="M4 9a9 9 0 0114.13-5.22M20 15a9 9 0 01-14.13 5.22" /></svg>
+                    Làm lại
+                </button>
+                <a href="https://drive.google.com/drive/folders/1M0axzyaEA3q95vTDERjV3c-afJ09yiVo?usp=drive_link" target="_blank" class="w-full sm:w-auto py-3 px-8 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg shadow-xl transition duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                    Khám phá thêm
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer Credit -->
+        <p class="text-center text-xs text-slate-400 mt-6 font-bold">
+            Dữ liệu được biên soạn và tổng hợp bởi <a href="https://drive.google.com/drive/folders/1M0axzyaEA3q95vTDERjV3c-afJ09yiVo?usp=drive_link" target="_blank" class="text-sky-400 hover:underline">TEAMDRCAT</a> dựa trên kiến thức chuẩn Y Hà Nội và các Hướng dẫn Y Khoa cập nhật.
+        </p>
+    </div>
+
+    <!-- Explanation Modal -->
+    <div id="explanation-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50 invisible opacity-0">
+        <div class="modal-content glassmorphism rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto transform scale-95">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-white">Giải thích đáp án</h2>
+                <button id="close-modal-btn" class="text-slate-300 hover:text-white text-3xl">&times;</button>
+            </div>
+            <div id="modal-body" class="space-y-4">
+                <div class="p-3 bg-emerald-900/50 rounded-lg border border-emerald-500">
+                    <h3 class="font-bold text-lg text-white">Đáp án đúng: <span id="correct-answer-text" class="text-emerald-300"></span></h3>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-emerald-400">Lý do đáp án đúng:</h3>
+                    <p id="why-correct" class="text-slate-300 leading-relaxed"></p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-red-400">Lý do các đáp án khác sai:</h3>
+                    <p id="why-others-wrong" class="text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // CASE 1: Bệnh cảnh kinh điển của VCTC sau nhiễm liên cầu
+            {
+                title: "CASE 1: Bệnh cảnh kinh điển",
+                vignette: "Một bé trai 7 tuổi được mẹ đưa đến phòng khám vì sưng phù mặt và chân trong 3 ngày. Mẹ bé cho biết nước tiểu của bé có màu sẫm như \"nước coca\". Khoảng 2 tuần trước, bé bị viêm họng nhưng đã tự khỏi mà không điều trị. Khám lâm sàng ghi nhận bé tỉnh táo, phù mềm, ấn lõm ở mặt và hai chi dưới. Huyết áp đo được là 135/90 mmHg. Xét nghiệm tổng phân tích nước tiểu cho thấy protein niệu (+++), hồng cầu niệu (++++), và trụ hồng cầu.",
+                questions: [
+                    {
+                        questionText: "Chẩn đoán có khả năng nhất ở bệnh nhân này là gì?",
+                        options: ["Hội chứng thận hư", "Viêm cầu thận cấp sau nhiễm liên cầu", "Bệnh thận IgA", "Nhiễm trùng đường tiết niệu"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Bệnh cảnh lâm sàng điển hình của viêm cầu thận cấp sau nhiễm liên cầu bao gồm phù, tăng huyết áp, và tiểu máu đại thể (nước tiểu màu coca) xuất hiện khoảng 1-2 tuần sau một đợt viêm họng do liên cầu khuẩn. Xét nghiệm nước tiểu có trụ hồng cầu là dấu hiệu đặc trưng của tổn thương cầu thận.",
+                            whyOthersWrong: "• Hội chứng thận hư: Thường có protein niệu ngưỡng thận hư, ít tiểu máu.\n• Bệnh thận IgA: Tiểu máu thường xuất hiện đồng thời hoặc ngay sau khi viêm họng.\n• Nhiễm trùng đường tiết niệu: Thường có triệu chứng tiểu buốt, sốt và xét nghiệm có bạch cầu niệu."
+                        }
+                    },
+                    {
+                        questionText: "Xét nghiệm miễn dịch nào sau đây có giá trị nhất để xác định nguyên nhân?",
+                        options: ["Kháng thể kháng nhân", "Nồng độ bổ thể C3 và C4 trong máu", "Kháng thể kháng bào tương của bạch cầu trung tính", "Nồng độ IgA trong huyết thanh"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Trong viêm cầu thận cấp sau nhiễm liên cầu, sự lắng đọng của các phức hợp miễn dịch hoạt hóa bổ thể, dẫn đến sự giảm đáng kể nồng độ C3 trong huyết thanh trong giai đoạn cấp. Đây là một dấu hiệu quan trọng hỗ trợ chẩn đoán.",
+                            whyOthersWrong: "• Kháng thể kháng nhân: Gợi ý bệnh lupus.\n• Kháng thể kháng bào tương của bạch cầu trung tính: Gợi ý viêm mạch máu hệ thống.\n• Nồng độ IgA: Gợi ý bệnh thận IgA."
+                        }
+                    },
+                    {
+                        questionText: "Biến chứng cấp tính nguy hiểm nhất cần theo dõi chặt chẽ ở bệnh nhân này là gì?",
+                        options: ["Suy dinh dưỡng", "Nhiễm trùng huyết", "Bệnh não do tăng huyết áp", "Thiếu máu mạn"],
+                        correctAnswer: 2,
+                        explanation: {
+                            whyCorrect: "Tăng huyết áp do giữ muối và nước là một triệu chứng phổ biến. Nếu không được kiểm soát, nó có thể dẫn đến bệnh não do tăng huyết áp (đau đầu, nôn, co giật, hôn mê), một cấp cứu y khoa.",
+                            whyOthersWrong: "• Suy dinh dưỡng, thiếu máu mạn: Là các vấn đề mạn tính.\n• Nhiễm trùng huyết: Không phải biến chứng trực tiếp của viêm cầu thận."
+                        }
+                    },
+                    {
+                        questionText: "Mục tiêu chính trong điều trị nội khoa ban đầu cho bệnh nhân này là gì?",
+                        options: ["Dùng kháng sinh liều cao để diệt liên cầu khuẩn", "Kiểm soát phù và tăng huyết áp", "Dùng Corticosteroid để giảm viêm", "Bổ sung protein qua đường tĩnh mạch"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Điều trị ban đầu chủ yếu là điều trị hỗ trợ, tập trung vào việc kiểm soát cân bằng nước và điện giải thông qua hạn chế muối, nước và dùng thuốc lợi tiểu để giảm phù và huyết áp, ngăn ngừa các biến chứng tim mạch và thần kinh.",
+                            whyOthersWrong: "• Kháng sinh: Cần thiết để diệt liên cầu còn sót nhưng không chữa được bệnh thận đã xảy ra.\n• Corticosteroid: Không có vai trò trong viêm cầu thận cấp sau liên cầu điển hình.\n• Bổ sung protein: Chống chỉ định trong giai đoạn cấp."
+                        }
+                    }
+                ]
+            },
+            // CASE 2: Biến chứng cấp cứu - Bệnh não do tăng huyết áp
+            {
+                title: "CASE 2: Biến chứng cấp cứu",
+                vignette: "Một bé gái 5 tuổi được đưa vào khoa cấp cứu vì co giật. Mẹ bé kể rằng 1 tuần nay bé bị phát ban dạng mụn nước, chốc lở ở tay và chân. Vài ngày gần đây, bé mệt mỏi, ăn kém, tiểu ít dần và sưng mí mắt. Sáng nay, bé đột nhiên lên cơn co giật toàn thân. Khám lúc vào viện: bé lơ mơ, phù nhẹ quanh mắt, huyết áp 150/100 mmHg. Có nhiều vết chốc lở đang đóng vảy trên da.",
+                questions: [
+                    {
+                        questionText: "Tình trạng co giật của bệnh nhân rất có thể là do nguyên nhân trực tiếp nào sau đây?",
+                        options: ["Hạ natri máu", "Bệnh não do tăng huyết áp", "Viêm não do nhiễm trùng da", "Sốt cao co giật"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Bệnh nhân có biểu hiện của viêm cầu thận cấp sau nhiễm trùng da và có chỉ số huyết áp rất cao (150/100 mmHg). Co giật trong bệnh cảnh này rất có thể là biểu hiện của bệnh não do tăng huyết áp, một biến chứng thần kinh nghiêm trọng.",
+                            whyOthersWrong: "• Hạ natri máu: Thường không đủ nặng để gây co giật.\n• Viêm não: Ít gặp hơn.\n• Sốt cao co giật: Không giải thích được các triệu chứng thận và tăng huyết áp nặng."
+                        }
+                    },
+                    {
+                        questionText: "Biện pháp điều trị nào cần được ưu tiên hàng đầu ngay lập tức cho bệnh nhân này?",
+                        options: ["Dùng kháng sinh điều trị nhiễm trùng da", "Truyền dung dịch Natri ưu trương", "Dùng thuốc chống co giật", "Dùng thuốc hạ huyết áp đường tĩnh mạch và lợi tiểu"],
+                        correctAnswer: 3,
+                        explanation: {
+                            whyCorrect: "Ưu tiên hàng đầu là phải kiểm soát huyết áp ngay lập tức để giải quyết nguyên nhân gây co giật. Các thuốc hạ huyết áp tác dụng nhanh đường tĩnh mạch và thuốc lợi tiểu quai là lựa chọn đầu tay.",
+                            whyOthersWrong: "• Kháng sinh: Cần thiết nhưng không phải là ưu tiên cấp cứu.\n• Truyền Natri ưu trương: Sẽ làm tình trạng quá tải thể tích nặng hơn.\n• Thuốc chống co giật: Chỉ cắt cơn tạm thời, không giải quyết nguyên nhân."
+                        }
+                    },
+                    {
+                        questionText: "Tác nhân vi sinh vật nào có khả năng nhất gây ra bệnh cảnh này?",
+                        options: ["Tụ cầu vàng", "Liên cầu khuẩn nhóm A", "Virus thủy đậu", "Vi khuẩn E. coli"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Viêm cầu thận cấp xảy ra sau một đợt nhiễm trùng da (chốc lở) là bệnh cảnh rất điển hình của viêm cầu thận cấp sau nhiễm liên cầu.",
+                            whyOthersWrong: "• Tụ cầu vàng: Cũng gây chốc lở nhưng hiếm khi dẫn đến viêm cầu thận cấp.\n• Các tác nhân khác không phù hợp với bệnh cảnh."
+                        }
+                    },
+                    {
+                        questionText: "Chế độ ăn của bệnh nhân trong giai đoạn cấp cần được điều chỉnh như thế nào?",
+                        options: ["Tăng cường đạm và kali", "Hạn chế nghiêm ngặt muối, nước, kali và protein", "Chế độ ăn bình thường", "Truyền dịch glucose ưu trương"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Trong giai đoạn cấp có suy thận và quá tải thể tích, việc hạn chế muối và nước là bắt buộc để giảm phù và huyết áp. Hạn chế kali để ngăn ngừa tăng kali máu. Hạn chế protein để giảm gánh nặng cho thận.",
+                            whyOthersWrong: "• Tăng cường đạm và kali: Sẽ làm tình trạng suy thận và tăng kali máu nặng hơn.\n• Các lựa chọn khác không phù hợp."
+                        }
+                    }
+                ]
+            },
+            // CASE 3: Chẩn đoán phân biệt quan trọng - Bệnh thận IgA
+            {
+                title: "CASE 3: Chẩn đoán phân biệt",
+                vignette: "Một bé trai 10 tuổi đến khám vì tiểu máu tái phát. Trong vòng 6 tháng qua, bé đã có 3 đợt tiểu máu đại thể, nước tiểu màu đỏ tươi. Mỗi đợt thường kéo dài 2-3 ngày và xuất hiện ngay sau khi bé có triệu chứng viêm họng hoặc sốt nhẹ. Giữa các đợt, nước tiểu của bé trong. Khám lâm sàng không ghi nhận phù hay tăng huyết áp. Nồng độ bổ thể C3 bình thường.",
+                questions: [
+                    {
+                        questionText: "Dựa vào bệnh sử, chẩn đoán nào là phù hợp nhất?",
+                        options: ["Viêm cầu thận cấp sau nhiễm liên cầu", "Bệnh thận IgA", "Hội chứng Alport", "Viêm cầu thận Lupus"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Bệnh thận IgA là nguyên nhân phổ biến nhất gây tiểu máu đại thể tái phát. Đặc điểm điển hình là các đợt tiểu máu xuất hiện đồng thời (trong vòng 1-3 ngày) với nhiễm trùng hô hấp trên. Bổ thể C3 bình thường.",
+                            whyOthersWrong: "• Viêm cầu thận cấp sau liên cầu: Có giai đoạn tiềm tàng 1-3 tuần và C3 giảm.\n• Hội chứng Alport: Tiểu máu vi thể liên tục, có tính di truyền.\n• Viêm cầu thận Lupus: Có triệu chứng toàn thân khác."
+                        }
+                    },
+                    {
+                        questionText: "Tiêu chuẩn vàng để chẩn đoán xác định bệnh thận IgA là gì?",
+                        options: ["Xét nghiệm nồng độ IgA trong máu", "Siêu âm thận", "Sinh thiết thận", "Tổng phân tích nước tiểu"],
+                        correctAnswer: 2,
+                        explanation: {
+                            whyCorrect: "Chẩn đoán xác định bệnh thận IgA đòi hỏi phải có bằng chứng mô học. Sinh thiết thận và nhuộm miễn dịch huỳnh quang sẽ cho thấy sự lắng đọng chủ yếu của IgA trong vùng gian mạch.",
+                            whyOthersWrong: "• Các xét nghiệm khác chỉ mang tính gợi ý, không thể xác định chẩn đoán."
+                        }
+                    },
+                    {
+                        questionText: "Yếu tố nào sau đây là chỉ điểm tiên lượng xấu, có nguy cơ tiến triển đến suy thận mạn?",
+                        options: ["Các đợt tiểu máu đại thể tái phát", "Protein niệu kéo dài > 1g/ngày", "Tăng nồng độ IgA huyết thanh", "Tuổi khởi phát bệnh < 10 tuổi"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Mức độ protein niệu là yếu tố tiên lượng quan trọng nhất. Protein niệu kéo dài, đặc biệt ở mức > 1g/ngày, là một dấu hiệu của tổn thương cầu thận nặng và là yếu tố nguy cơ chính dẫn đến suy thận mạn.",
+                            whyOthersWrong: "• Tiểu máu đại thể không tương quan chặt chẽ với tiên lượng dài hạn.\n• Nồng độ IgA và tuổi khởi phát không phải là yếu tố tiên lượng chính."
+                        }
+                    },
+                    {
+                        questionText: "Nồng độ bổ thể C3 trong bệnh thận IgA điển hình thường như thế nào?",
+                        options: ["Tăng cao", "Giảm nhẹ", "Giảm nặng", "Bình thường"],
+                        correctAnswer: 3,
+                        explanation: {
+                            whyCorrect: "Một trong những đặc điểm quan trọng giúp phân biệt bệnh thận IgA với viêm cầu thận cấp sau liên cầu là nồng độ bổ thể C3 và C4 thường ở mức bình thường.",
+                            whyOthersWrong: "• Giảm C3 là đặc trưng của viêm cầu thận cấp sau liên cầu hoặc viêm cầu thận tăng sinh màng."
+                        }
+                    }
+                ]
+            },
+            // CASE 4 (Original 13): Diễn tiến không điển hình - C3 thấp kéo dài
+            {
+                title: "CASE 4: Diễn tiến không điển hình",
+                vignette: "Một bé gái 10 tuổi được chẩn đoán viêm cầu thận cấp sau nhiễm liên cầu 3 tháng trước. Bệnh cảnh ban đầu điển hình và đã cải thiện. Tuy nhiên, trong lần tái khám này, bé vẫn còn protein niệu đáng kể và nồng độ bổ thể C3 vẫn còn thấp kéo dài sau 8 tuần. Huyết áp của bé ở giới hạn cao.",
+                questions: [
+                    {
+                        questionText: "Việc nồng độ C3 vẫn thấp kéo dài sau 8 tuần gợi ý khả năng nào nhất?",
+                        options: ["Đây là diễn tiến bình thường", "Bệnh nhân bị tái nhiễm liên cầu khuẩn", "Chẩn đoán ban đầu có thể không chính xác; cần xem xét nguyên nhân khác", "Bệnh nhân đã phát triển bệnh thận mạn tính"],
+                        correctAnswer: 2,
+                        explanation: {
+                            whyCorrect: "Trong viêm cầu thận cấp sau liên cầu điển hình, C3 sẽ trở về bình thường trong vòng 6-8 tuần. Việc C3 vẫn thấp kéo dài là một \"dấu hiệu cờ đỏ\", cho thấy cần phải nghĩ đến các nguyên nhân khác gây viêm cầu thận có C3 thấp kéo dài.",
+                            whyOthersWrong: "• Đây không phải là diễn tiến bình thường.\n• Tái nhiễm ít khả năng hơn là một bệnh lý nền khác."
+                        }
+                    },
+                    {
+                        questionText: "Bệnh lý cầu thận nào sau đây là nguyên nhân hàng đầu gây tình trạng C3 thấp kéo dài?",
+                        options: ["Bệnh thận IgA", "Viêm cầu thận tăng sinh màng", "Hội chứng Alport", "Viêm cầu thận do Lupus"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Viêm cầu thận tăng sinh màng là nguyên nhân kinh điển gây ra tình trạng viêm cầu thận với C3 thấp kéo dài.",
+                            whyOthersWrong: "• Bệnh thận IgA và Hội chứng Alport thường có C3 bình thường.\n• Bệnh thận Lupus thường giảm cả C3 và C4."
+                        }
+                    },
+                    {
+                        questionText: "Bước tiếp theo thích hợp nhất trong việc quản lý bệnh nhân này là gì?",
+                        options: ["Tiếp tục theo dõi", "Cho kháng sinh Penicillin kéo dài", "Bắt đầu thuốc ức chế men chuyển", "Thảo luận về việc sinh thiết thận"],
+                        correctAnswer: 3,
+                        explanation: {
+                            whyCorrect: "Với các dấu hiệu không điển hình, việc chẩn đoán xác định về mặt mô học qua sinh thiết thận là cực kỳ quan trọng để có hướng điều trị và tiên lượng chính xác.",
+                            whyOthersWrong: "• Chờ đợi thêm có thể làm chậm trễ việc chẩn đoán và điều trị một bệnh lý có khả năng tiến triển."
+                        }
+                    },
+                    {
+                        questionText: "Nếu sinh thiết thận cho thấy hình ảnh \"đường ray đôi\", chẩn đoán là gì?",
+                        options: ["Viêm cầu thận sau nhiễm liên cầu", "Bệnh thận IgA", "Viêm cầu thận tăng sinh màng", "Bệnh thận màng"],
+                        correctAnswer: 2,
+                        explanation: {
+                            whyCorrect: "Hình ảnh \"đường ray đôi\" của màng đáy cầu thận là tổn thương kinh điển của viêm cầu thận tăng sinh màng type I, tạo ra do sự xen vào của gian mạch giữa lớp tế bào nội mô và màng đáy.",
+                            whyOthersWrong: "• Các bệnh lý khác có hình ảnh mô học đặc trưng riêng."
+                        }
+                    }
+                ]
+            },
+            // CASE 5 (Original 16): Viêm cầu thận trong bệnh hệ thống - Viêm thận Lupus
+            {
+                title: "CASE 5: Bệnh hệ thống",
+                vignette: "Một bé gái 11 tuổi có tiền sử lupus ban đỏ hệ thống. Bé đến khám vì mệt mỏi và sưng phù hai chân. Xét nghiệm nước tiểu có protein niệu (++++), hồng cầu niệu (+++) và trụ hồng cầu. Huyết áp tăng, Albumin máu giảm.",
+                questions: [
+                    {
+                        questionText: "Biểu hiện ở thận của bệnh nhân gợi ý chẩn đoán nào nhất?",
+                        options: ["Tác dụng phụ của thuốc", "Đợt bùng phát Viêm thận Lupus", "Hội chứng thận hư tổn thương tối thiểu", "Viêm cầu thận cấp sau nhiễm liên cầu"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Bệnh nhân có tiền sử lupus ban đỏ hệ thống và hiện tại có các triệu chứng của tổn thương thận (phù, tăng huyết áp, protein niệu, tiểu máu). Đây là bệnh cảnh điển hình của một đợt bùng phát lupus với biểu hiện tại thận (Viêm thận Lupus).",
+                            whyOthersWrong: "• Khả năng bùng phát viêm thận Lupus ở bệnh nhân đã có chẩn đoán lupus là cao hơn nhiều so với các nguyên nhân khác."
+                        }
+                    },
+                    {
+                        questionText: "Xét nghiệm miễn dịch nào có giá trị nhất để đánh giá hoạt tính của Viêm thận Lupus?",
+                        options: ["Nồng độ IgE toàn phần", "Hiệu giá kháng thể kháng Streptolysin O", "Nồng độ C3, C4 và hiệu giá kháng thể kháng DNA chuỗi kép", "Kháng thể kháng bào tương bạch cầu trung tính"],
+                        correctAnswer: 2,
+                        explanation: {
+                            whyCorrect: "Trong các đợt hoạt động của Viêm thận Lupus, hiệu giá kháng thể kháng DNA chuỗi kép thường tăng cao và nồng độ bổ thể C3, C4 giảm. Theo dõi hai chỉ số này là cực kỳ quan trọng để đánh giá mức độ hoạt động của bệnh.",
+                            whyOthersWrong: "• Các xét nghiệm khác dùng để chẩn đoán các bệnh lý khác."
+                        }
+                    },
+                    {
+                        questionText: "Dựa trên phân loại của Hiệp hội Thận học Quốc tế, Viêm thận Lupus được chia thành mấy cấp độ?",
+                        options: ["3", "4", "5", "6"],
+                        correctAnswer: 3,
+                        explanation: {
+                            whyCorrect: "Phân loại Viêm thận Lupus chia tổn thương mô học thành 6 cấp độ (Class I đến VI), dựa trên kết quả sinh thiết thận. Phân loại này rất quan trọng để định hướng điều trị và tiên lượng.",
+                            whyOthersWrong: "• Con số chính xác theo phân loại quốc tế là 6."
+                        }
+                    },
+                    {
+                        questionText: "Điều trị tấn công cho Viêm thận Lupus thể tăng sinh lan tỏa (Class IV) thường bao gồm phác đồ nào?",
+                        options: ["Chỉ dùng thuốc lợi tiểu", "Corticosteroid liều cao kết hợp với Cyclophosphamide hoặc Mycophenolate Mofetil", "Kháng sinh Penicillin kéo dài", "Thay huyết tương đơn độc"],
+                        correctAnswer: 1,
+                        explanation: {
+                            whyCorrect: "Viêm thận Lupus Class IV là thể nặng, đòi hỏi ức chế miễn dịch mạnh mẽ. Phác đồ tấn công chuẩn thường bao gồm Corticosteroid liều cao kết hợp với một tác nhân ức chế miễn dịch khác như Cyclophosphamide hoặc Mycophenolate Mofetil.",
+                            whyOthersWrong: "• Các lựa chọn khác không đủ mạnh hoặc không đúng chỉ định cho bệnh tự miễn này."
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // Quiz state variables
+        let currentCaseIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Element references
+        const mainQuizEl = document.getElementById('main-quiz');
+        const resultsScreenEl = document.getElementById('results-screen');
+        
+        const caseTitleEl = document.getElementById('case-title');
+        const progressTextEl = document.getElementById('progress-text');
+        const progressBarEl = document.getElementById('progress-bar');
+        
+        const vignetteTextEl = document.getElementById('vignette-text');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        
+        const explanationBtnEl = document.getElementById('explanation-btn');
+        const nextBtnEl = document.getElementById('next-btn');
+        const restartBtnEl = document.getElementById('restart-btn');
+        const scoreTextEl = document.getElementById('score-text');
+        const scoreFeedbackEl = document.getElementById('score-feedback');
+
+        const modalEl = document.getElementById('explanation-modal');
+        const closeModalBtnEl = document.getElementById('close-modal-btn');
+        const whyCorrectEl = document.getElementById('why-correct');
+        const whyOthersWrongEl = document.getElementById('why-others-wrong');
+        const correctAnswerTextEl = document.getElementById('correct-answer-text');
+
+        // Functions
+        function startQuiz() {
+            currentCaseIndex = 0;
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            
+            mainQuizEl.style.display = 'block';
+            resultsScreenEl.style.display = 'none';
+            resultsScreenEl.classList.add('opacity-0', 'transform', 'scale-95');
+
+            // Initial load animation
+            setTimeout(() => {
+                mainQuizEl.classList.remove('opacity-0', 'scale-95');
+                mainQuizEl.classList.add('opacity-100', 'scale-100');
+            }, 100);
+
+            displayCase();
+        }
+
+        function displayCase() {
+            answered = false;
+            const currentCase = quizData[currentCaseIndex];
+            const currentQuestion = currentCase.questions[currentQuestionIndex];
+            
+            // Update UI elements
+            caseTitleEl.textContent = currentCase.title;
+            vignetteTextEl.textContent = currentCase.vignette;
+            questionTextEl.textContent = currentQuestion.questionText;
+
+            optionsContainerEl.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                button.classList.add('option-btn', 'p-4', 'text-left', 'rounded-lg', 'border', 'shadow-md');
+                button.dataset.index = index;
+                button.addEventListener('click', selectAnswer);
+                optionsContainerEl.appendChild(button);
+            });
+
+            updateProgress();
+            nextBtnEl.style.display = 'none';
+            explanationBtnEl.style.display = 'none';
+        }
+
+        function updateProgress() {
+            const totalQuestions = quizData.reduce((sum, currentCase) => sum + currentCase.questions.length, 0);
+            const answeredQuestions = currentCaseIndex * quizData[0].questions.length + currentQuestionIndex;
+            const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+
+            progressBarEl.style.width = `${progressPercentage}%`;
+            progressTextEl.textContent = `Case ${currentCaseIndex + 1}/${quizData.length} - Câu ${currentQuestionIndex + 1}/${quizData[currentCaseIndex].questions.length}`;
+        }
+        
+        function selectAnswer(e) {
+            if (answered) return;
+            answered = true;
+            
+            const selectedButton = e.currentTarget;
+            const selectedAnswerIndex = parseInt(selectedButton.dataset.index);
+            const correctAnswerIndex = quizData[currentCaseIndex].questions[currentQuestionIndex].correctAnswer;
+
+            if (selectedAnswerIndex === correctAnswerIndex) {
+                score++;
+                selectedButton.classList.add('correct');
+            } else {
+                selectedButton.classList.add('incorrect');
+                const correctButton = optionsContainerEl.querySelector(`[data-index='${correctAnswerIndex}']`);
+                correctButton.classList.add('correct-answer-reveal');
+            }
+
+            // Disable all option buttons
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+                button.style.cursor = 'not-allowed';
+            });
+
+            // Show explanation and next buttons
+            explanationBtnEl.style.display = 'flex';
+            nextBtnEl.style.display = 'flex';
+        }
+        
+        function animateTransition(elementOut, elementIn, callback) {
+            elementOut.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                elementOut.style.display = 'none';
+                elementIn.style.display = 'block';
+                
+                if (callback) callback();
+
+                setTimeout(() => {
+                    elementIn.classList.remove('opacity-0', 'scale-95');
+                }, 50);
+
+            }, 300);
+        }
+
+        function handleNext() {
+            mainQuizEl.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= quizData[currentCaseIndex].questions.length) {
+                    currentQuestionIndex = 0;
+                    currentCaseIndex++;
+                }
+
+                if (currentCaseIndex >= quizData.length) {
+                    showResults();
+                } else {
+                    displayCase();
+                    mainQuizEl.classList.remove('opacity-0', 'scale-95');
+                }
+            }, 300);
+        }
+        
+        function showResults() {
+             animateTransition(mainQuizEl, resultsScreenEl, () => {
+                const totalQuestions = quizData.reduce((sum, currentCase) => sum + currentCase.questions.length, 0);
+                scoreTextEl.textContent = `${score}/${totalQuestions}`;
+                
+                const percentage = (score / totalQuestions) * 100;
+                let feedback = '';
+                if (percentage >= 90) {
+                    feedback = "Chuyên gia Viêm Cầu Thận Cấp! (Bác sĩ điều trị)";
+                } else if (percentage >= 70) {
+                    feedback = "Kiến thức vững vàng! (Bác sĩ nội trú)";
+                } else if (percentage >= 50) {
+                    feedback = "Cần ôn tập thêm! (Bác sĩ thực tập)";
+                } else {
+                    feedback = "Hãy thử lại để củng cố kiến thức nhé! (Sinh viên Y khoa)";
+                }
+                scoreFeedbackEl.textContent = feedback;
+            });
+        }
+
+        function showExplanation() {
+            const currentQuestion = quizData[currentCaseIndex].questions[currentQuestionIndex];
+            const correctAnswerIndex = currentQuestion.correctAnswer;
+            const correctAnswerLetter = String.fromCharCode(65 + correctAnswerIndex);
+            
+            correctAnswerTextEl.textContent = `${correctAnswerLetter}. ${currentQuestion.options[correctAnswerIndex]}`;
+            whyCorrectEl.textContent = currentQuestion.explanation.whyCorrect;
+            whyOthersWrongEl.textContent = currentQuestion.explanation.whyOthersWrong;
+
+            modalEl.classList.remove('hidden', 'invisible', 'opacity-0');
+            modalEl.classList.add('visible', 'opacity-100');
+            modalEl.querySelector('.modal-content').classList.remove('scale-95');
+            modalEl.querySelector('.modal-content').classList.add('scale-100');
+
+        }
+        
+        function hideExplanation() {
+            modalEl.classList.add('opacity-0');
+            modalEl.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modalEl.classList.add('hidden', 'invisible');
+            }, 300);
+        }
+
+        // Event Listeners
+        nextBtnEl.addEventListener('click', handleNext);
+        restartBtnEl.addEventListener('click', () => {
+             animateTransition(resultsScreenEl, mainQuizEl, startQuiz);
+        });
+        explanationBtnEl.addEventListener('click', showExplanation);
+        closeModalBtnEl.addEventListener('click', hideExplanation);
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) {
+                hideExplanation();
+            }
+        });
+
+        // Initial call
+        document.addEventListener('DOMContentLoaded', () => {
+             mainQuizEl.classList.add('opacity-0', 'transform', 'scale-95');
+             startQuiz();
+        });
+    </script>
+</body>
+</html>
+
